@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnglishQuest – Learn & Level Up</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0e17;
+            --surface: #1a1830;
+            --card: #221f38;
+            --accent1: #ff6b6b;
+            --accent2: #ffd93d;
+            --accent3: #6bcb77;
+            --accent4: #4d96ff;
+            --accent5: #c77dff;
+            --text: #fffffe;
+            --muted: #a7a9be;
+            --radius: 18px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* BG decoration */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at 20% 20%, #ff6b6b22 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, #4d96ff22 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, #c77dff11 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── HEADER ── */
+        header {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            background: rgba(26, 24, 48, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--accent2), var(--accent1));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .xp-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card);
+            border-radius: 40px;
+            padding: 6px 16px;
+        }
+
+        .xp-label {
+            font-weight: 800;
+            font-size: .85rem;
+            color: var(--accent2);
+        }
+
+        .xp-track {
+            width: 120px;
+            height: 10px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 40%;
+            background: linear-gradient(90deg, var(--accent2), var(--accent1));
+            border-radius: 10px;
+            transition: width .6s ease;
+        }
+
+        .xp-pts {
+            font-size: .8rem;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent5), var(--accent4));
+            border-radius: 40px;
+            padding: 5px 18px;
+            font-size: .8rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 6vw, 4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--accent2), var(--accent1));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 32px;
+        }
+
+        /* ── TABS ── */
+        .tabs {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 20px 32px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            background: var(--card);
+            color: var(--muted);
+            border: 2px solid transparent;
+            transition: all .25s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn.active {
+            color: var(--bg);
+            border-color: transparent;
+        }
+
+        .tab-btn[data-tab="listening"].active {
+            background: var(--accent4);
+        }
+
+        .tab-btn[data-tab="reading"].active {
+            background: var(--accent3);
+        }
+
+        .tab-btn[data-tab="speaking"].active {
+            background: var(--accent1);
+        }
+
+        .tab-icon {
+            font-size: 1.2rem;
+        }
+
+        /* ── SECTIONS ── */
+        .section {
+            display: none;
+            position: relative;
+            z-index: 1;
+            padding: 0 24px 60px;
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeUp .4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 28px 30px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-sub {
+            color: var(--muted);
+            font-size: .9rem;
+            margin-bottom: 20px;
+        }
+
+        /* skill badge */
+        .skill-tag {
+            display: inline-block;
+            border-radius: 6px;
+            padding: 2px 10px;
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .skill-tag.listen {
+            background: #4d96ff33;
+            color: var(--accent4);
+        }
+
+        .skill-tag.read {
+            background: #6bcb7733;
+            color: var(--accent3);
+        }
+
+        .skill-tag.speak {
+            background: #ff6b6b33;
+            color: var(--accent1);
+        }
+
+        /* ══════════════════════════════
+     LISTENING SECTION
+  ══════════════════════════════ */
+        .audio-player {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .play-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent4), var(--accent5));
+            color: white;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform .2s;
+            flex-shrink: 0;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .audio-info {
+            flex: 1;
+        }
+
+        .audio-title {
+            font-weight: 800;
+            font-size: .95rem;
+            margin-bottom: 4px;
+        }
+
+        .audio-wave {
+            height: 36px;
+            background: #2a2845;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            gap: 3px;
+        }
+
+        .audio-wave span {
+            display: block;
+            width: 4px;
+            border-radius: 4px;
+            background: var(--accent4);
+            opacity: .5;
+            animation: wave 1.2s ease-in-out infinite;
+        }
+
+        .audio-wave span:nth-child(1) {
+            height: 12px;
+            animation-delay: 0s;
+        }
+
+        .audio-wave span:nth-child(2) {
+            height: 22px;
+            animation-delay: .1s;
+        }
+
+        .audio-wave span:nth-child(3) {
+            height: 30px;
+            animation-delay: .2s;
+        }
+
+        .audio-wave span:nth-child(4) {
+            height: 18px;
+            animation-delay: .3s;
+        }
+
+        .audio-wave span:nth-child(5) {
+            height: 26px;
+            animation-delay: .4s;
+        }
+
+        .audio-wave span:nth-child(6) {
+            height: 14px;
+            animation-delay: .5s;
+        }
+
+        .audio-wave span:nth-child(7) {
+            height: 32px;
+            animation-delay: .15s;
+        }
+
+        .audio-wave span:nth-child(8) {
+            height: 20px;
+            animation-delay: .25s;
+        }
+
+        .audio-wave.paused span {
+            animation-play-state: paused;
+            opacity: .25;
+        }
+
+        @keyframes wave {
+
+            0%,
+            100% {
+                transform: scaleY(1);
+            }
+
+            50% {
+                transform: scaleY(1.8);
+            }
+        }
+
+        .transcript-box {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            font-size: .95rem;
+            line-height: 1.75;
+            color: var(--muted);
+            border-left: 4px solid var(--accent4);
+            display: none;
+        }
+
+        .transcript-box.show {
+            display: block;
+        }
+
+        .transcript-box strong {
+            color: var(--text);
+        }
+
+        /* ══════════════════════════════
+     QUIZ SHARED
+  ══════════════════════════════ */
+        .quiz-question {
+            font-weight: 800;
+            font-size: 1rem;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .opt-btn {
+            background: var(--surface);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            color: var(--text);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: .92rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all .2s;
+        }
+
+        .opt-btn:hover {
+            border-color: rgba(255, 255, 255, 0.25);
+            background: #2a2845;
+        }
+
+        .opt-btn.correct {
+            background: #6bcb7722;
+            border-color: var(--accent3);
+            color: var(--accent3);
+        }
+
+        .opt-btn.wrong {
+            background: #ff6b6b22;
+            border-color: var(--accent1);
+            color: var(--accent1);
+        }
+
+        .feedback-msg {
+            display: none;
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-weight: 700;
+            font-size: .92rem;
+            margin-bottom: 14px;
+        }
+
+        .feedback-msg.show {
+            display: block;
+        }
+
+        .feedback-msg.ok {
+            background: #6bcb7720;
+            color: var(--accent3);
+            border: 1px solid var(--accent3);
+        }
+
+        .feedback-msg.err {
+            background: #ff6b6b20;
+            color: var(--accent1);
+            border: 1px solid var(--accent1);
+        }
+
+        .action-btn {
+            padding: 12px 26px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: .95rem;
+            transition: all .2s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent4), var(--accent5));
+            color: white;
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, var(--accent3), #3db56a);
+            color: #0f0e17;
+        }
+
+        .btn-yellow {
+            background: linear-gradient(135deg, var(--accent2), #ffa94d);
+            color: #0f0e17;
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, var(--accent1), #ff9f43);
+            color: white;
+        }
+
+        /* ══════════════════════════════
+     READING SECTION
+  ══════════════════════════════ */
+        .reading-text {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            font-size: .97rem;
+            line-height: 1.85;
+            color: #dcdcf0;
+            border-left: 4px solid var(--accent3);
+        }
+
+        .reading-text h3 {
+            color: var(--text);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        .highlight-word {
+            background: #ffd93d33;
+            color: var(--accent2);
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-weight: 700;
+            cursor: help;
+            position: relative;
+        }
+
+        /* Fill in the blank */
+        .blank-sentence {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            line-height: 2;
+        }
+
+        .blank-input {
+            background: var(--surface);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 6px 14px;
+            color: var(--text);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            width: 160px;
+            text-align: center;
+            transition: border-color .2s;
+        }
+
+        .blank-input:focus {
+            outline: none;
+            border-color: var(--accent3);
+        }
+
+        .blank-input.correct {
+            border-color: var(--accent3);
+            background: #6bcb7718;
+        }
+
+        .blank-input.wrong {
+            border-color: var(--accent1);
+            background: #ff6b6b18;
+        }
+
+        /* word bank */
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .word-chip {
+            background: var(--surface);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 6px 16px;
+            font-weight: 800;
+            font-size: .9rem;
+            cursor: pointer;
+            transition: all .2s;
+            user-select: none;
+        }
+
+        .word-chip:hover {
+            border-color: var(--accent3);
+            color: var(--accent3);
+        }
+
+        .word-chip.used {
+            opacity: .35;
+            pointer-events: none;
+        }
+
+        /* ══════════════════════════════
+     SPEAKING SECTION
+  ══════════════════════════════ */
+        .mic-area {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .mic-ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent1), #ff9f43);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            cursor: pointer;
+            box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4);
+            transition: transform .2s;
+            font-size: 2.5rem;
+        }
+
+        .mic-ring:hover {
+            transform: scale(1.05);
+        }
+
+        .mic-ring.recording {
+            animation: micPulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 0 20px rgba(255, 107, 107, 0);
+        }
+
+        @keyframes micPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.5);
+            }
+
+            70% {
+                box-shadow: 0 0 0 24px rgba(255, 107, 107, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+            }
+        }
+
+        .mic-status {
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+
+        .mic-result {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 14px 20px;
+            margin: 16px auto 0;
+            font-weight: 700;
+            max-width: 400px;
+            display: none;
+            font-family: 'Space Mono', monospace;
+            font-size: .9rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--accent2);
+        }
+
+        .mic-result.show {
+            display: block;
+        }
+
+        /* sentence prompt */
+        .prompt-card {
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .prompt-label {
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent1);
+            margin-bottom: 8px;
+        }
+
+        .prompt-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .prompt-hint {
+            color: var(--muted);
+            font-size: .88rem;
+            margin-top: 6px;
+        }
+
+        /* ── XP toast ── */
+        .xp-toast {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: linear-gradient(135deg, var(--accent2), var(--accent1));
+            color: #0f0e17;
+            font-weight: 900;
+            font-size: 1.1rem;
+            padding: 14px 26px;
+            border-radius: 40px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            display: none;
+            animation: toastIn .4s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        .xp-toast.show {
+            display: block;
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateY(40px) scale(.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ── Progress dots ── */
+        .progress-dots {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            transition: all .3s;
+        }
+
+        .dot.done {
+            background: var(--accent3);
+            border-color: var(--accent3);
+        }
+
+        .dot.active {
+            background: var(--accent2);
+            border-color: var(--accent2);
+            transform: scale(1.3);
+        }
+
+        /* ── Scoreboard ── */
+        .score-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .score-row:last-child {
+            border-bottom: none;
+        }
+
+        .score-name {
+            font-weight: 700;
+            font-size: .95rem;
+        }
+
+        .score-pts {
+            font-weight: 900;
+            font-size: 1rem;
+            color: var(--accent2);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .medal {
+            font-size: 1.1rem;
+            margin-right: 8px;
+        }
+
+        /* section header */
+        .section-header {
+            margin-bottom: 28px;
+            padding-top: 8px;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            font-size: .95rem;
+        }
+
+        @media(max-width:600px) {
+            header {
+                padding: 14px 18px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                gap: 8px;
+            }
+
+            .tab-btn {
+                padding: 10px 18px;
+                font-size: .9rem;
+            }
+
+            .section {
+                padding: 0 14px 50px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo">EnglishQuest 🚀</div>
+        <div class="xp-bar">
+            <span class="xp-label">XP</span>
+            <div class="xp-track">
+                <div class="xp-fill" id="xpFill"></div>
+            </div>
+            <span class="xp-pts" id="xpPts">0 / 300</span>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-badge">🎯 Task-Based · Gamified · Communicative</div>
+        <h1>Master <span>English</span><br>Like a Pro</h1>
+        <p>Practice verb tenses, daily routines & sentences through interactive listening, reading, and speaking
+            challenges.</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="listening" onclick="switchTab('listening')">
+            <span class="tab-icon">🎧</span> Listening
+        </button>
+        <button class="tab-btn" data-tab="reading" onclick="switchTab('reading')">
+            <span class="tab-icon">📖</span> Reading
+        </button>
+        <button class="tab-btn" data-tab="speaking" onclick="switchTab('speaking')">
+            <span class="tab-icon">🎤</span> Speaking
+        </button>
+    </div>
+
+    <!-- ══ LISTENING ══ -->
+    <section class="section active" id="listening">
+        <div class="section-header">
+            <h2>🎧 Listening Zone</h2>
+            <p>Listen to the audio about daily routines, then answer the comprehension questions.</p>
+        </div>
+
+        <!-- Audio card -->
+        <div class="card">
+            <div class="card-title">🔊 Alex's Morning Routine <span class="skill-tag listen">LISTENING</span></div>
+            <div class="card-sub">Press play and listen carefully. You can show the transcript after answering.</div>
+
+            <div class="audio-player">
+                <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+                <div class="audio-info">
+                    <div class="audio-title">Alex's Daily Routine – Present Simple</div>
+                    <div class="audio-wave paused" id="audioWave">
+                        <span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulated transcript (hidden by default) -->
+            <div class="transcript-box" id="transcript">
+                <strong>🗣 Audio Transcript:</strong><br><br>
+                "Hi! My name is <strong>Alex</strong>. Every day I <strong>wake up</strong> at 6:30 in the morning.
+                First, I <strong>brush</strong> my teeth and <strong>take</strong> a shower. Then I <strong>eat</strong>
+                breakfast — usually cereal and orange juice.
+                After that, I <strong>go</strong> to school by bus. Classes <strong>start</strong> at 8 o'clock.
+                In the afternoon, I <strong>do</strong> my homework and <strong>practice</strong> sports. At night, I
+                <strong>read</strong> a book before I <strong>go</strong> to sleep at 10 pm."
+            </div>
+
+            <button class="action-btn btn-primary" onclick="toggleTranscript()">📄 Show Transcript</button>
+        </div>
+
+        <!-- Quiz card -->
+        <div class="card">
+            <div class="card-title">❓ Comprehension Quiz <span class="skill-tag listen">LISTENING</span></div>
+            <div class="card-sub">Answer these questions based on what you heard.</div>
+
+            <!-- Q1 -->
+            <div id="lq1">
+                <div class="progress-dots" id="lDots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                <div class="quiz-question">1. What time does Alex wake up every day?</div>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="answerL(this,'wrong')">At 7:00 AM</button>
+                    <button class="opt-btn" onclick="answerL(this,'correct')">At 6:30 AM</button>
+                    <button class="opt-btn" onclick="answerL(this,'wrong')">At 8:00 AM</button>
+                    <button class="opt-btn" onclick="answerL(this,'wrong')">At 6:00 AM</button>
+                </div>
+                <div class="feedback-msg" id="lFeed1"></div>
+            </div>
+
+            <div id="lq2" style="display:none;">
+                <div class="quiz-question">2. How does Alex go to school?</div>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="answerL2(this,'wrong')">By car</button>
+                    <button class="opt-btn" onclick="answerL2(this,'wrong')">On foot</button>
+                    <button class="opt-btn" onclick="answerL2(this,'correct')">By bus</button>
+                    <button class="opt-btn" onclick="answerL2(this,'wrong')">By bike</button>
+                </div>
+                <div class="feedback-msg" id="lFeed2"></div>
+            </div>
+
+            <div id="lq3" style="display:none;">
+                <div class="quiz-question">3. What does Alex do in the afternoon?</div>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="answerL3(this,'wrong')">Watches TV and eats</button>
+                    <button class="opt-btn" onclick="answerL3(this,'correct')">Does homework and practices
+                        sports</button>
+                    <button class="opt-btn" onclick="answerL3(this,'wrong')">Reads books and sleeps</button>
+                    <button class="opt-btn" onclick="answerL3(this,'wrong')">Goes shopping</button>
+                </div>
+                <div class="feedback-msg" id="lFeed3"></div>
+            </div>
+
+            <div id="lComplete" style="display:none;" class="card" style="background:var(--surface);text-align:center;">
+                <div style="font-size:2.5rem;margin-bottom:10px;">🎉</div>
+                <div style="font-size:1.2rem;font-weight:900;color:var(--accent3);">Listening Complete!</div>
+                <div style="color:var(--muted);margin-top:6px;">Great job! You earned <strong
+                        style="color:var(--accent2);">+100 XP</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ READING ══ -->
+    <section class="section" id="reading">
+        <div class="section-header">
+            <h2>📖 Reading Zone</h2>
+            <p>Read the text, then complete the exercises about verb tenses and routines.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">📰 A Student's Weekly Routine <span class="skill-tag read">READING</span></div>
+            <div class="card-sub">Read carefully and pay attention to the highlighted verbs.</div>
+
+            <div class="reading-text">
+                <h3>My Typical Week</h3>
+                <p>
+                    My name is Maya. I am 15 years old and I <span class="highlight-word"
+                        title="Simple Present – habitual action">study</span>
+                    at Lincoln High School. Every Monday, I <span class="highlight-word"
+                        title="Simple Present – routine">wake up</span>
+                    early and <span class="highlight-word" title="Simple Present – sequence">have</span> a healthy
+                    breakfast.<br><br>
+
+                    On Tuesdays and Thursdays, I <span class="highlight-word"
+                        title="Simple Present – frequency">go</span> to my
+                    English class after school. My teacher always <span class="highlight-word"
+                        title="Simple Present – habitual">gives</span>
+                    us interesting activities. Last week, we <span class="highlight-word"
+                        title="Simple Past – completed action">played</span>
+                    a vocabulary game and it was so fun!<br><br>
+
+                    Right now, I <span class="highlight-word" title="Present Continuous – happening now">am
+                        writing</span> a short
+                    paragraph for homework. Tomorrow, I <span class="highlight-word" title="Future – will/going to">will
+                        visit</span>
+                    the city library to find books about space. I <span class="highlight-word"
+                        title="Future – going to">am going to study</span>
+                    all weekend because I have a big exam on Monday.
+                </p>
+            </div>
+            <div style="color:var(--muted);font-size:.83rem;margin-bottom:20px;">💡 <em>Hover over the highlighted words
+                    to see grammar notes!</em></div>
+        </div>
+
+        <!-- Fill in blank -->
+        <div class="card">
+            <div class="card-title">✏️ Fill in the Blanks <span class="skill-tag read">READING</span></div>
+            <div class="card-sub">Use the word bank to complete each sentence. Click a word, then click the blank.</div>
+
+            <div class="word-bank" id="wordBank">
+                <div class="word-chip" onclick="selectWord(this,'studies')">studies</div>
+                <div class="word-chip" onclick="selectWord(this,'played')">played</div>
+                <div class="word-chip" onclick="selectWord(this,'is writing')">is writing</div>
+                <div class="word-chip" onclick="selectWord(this,'will visit')">will visit</div>
+                <div class="word-chip" onclick="selectWord(this,'goes')">goes</div>
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <div class="blank-sentence">1. Maya _____ at Lincoln High School every day.
+                    <input class="blank-input" id="b1" placeholder="?" onclick="fillBlank('b1','studies')" readonly>
+                </div>
+                <div class="blank-sentence">2. Last week, they _____ a vocabulary game.
+                    <input class="blank-input" id="b2" placeholder="?" onclick="fillBlank('b2','played')" readonly>
+                </div>
+                <div class="blank-sentence">3. Right now, Maya _____ a paragraph.
+                    <input class="blank-input" id="b3" placeholder="?" onclick="fillBlank('b3','is writing')" readonly>
+                </div>
+                <div class="blank-sentence">4. Tomorrow, she _____ the library.
+                    <input class="blank-input" id="b4" placeholder="?" onclick="fillBlank('b4','will visit')" readonly>
+                </div>
+            </div>
+
+            <button class="action-btn btn-green" onclick="checkBlanks()">✅ Check Answers</button>
+            <span style="margin-left:12px;" id="blankScore"></span>
+        </div>
+
+        <!-- True/False -->
+        <div class="card">
+            <div class="card-title">🔍 True or False? <span class="skill-tag read">READING</span></div>
+            <div class="card-sub">Based on the reading text, decide if each statement is true or false.</div>
+
+            <div id="tfQuiz">
+                <div class="quiz-question">1. Maya goes to English class every day of the week.</div>
+                <div style="display:flex;gap:10px;margin-bottom:18px;">
+                    <button class="opt-btn" style="width:120px;" onclick="tfAnswer(this,'wrong','tf1')">✅ True</button>
+                    <button class="opt-btn" style="width:120px;" onclick="tfAnswer(this,'correct','tf1')">❌
+                        False</button>
+                </div>
+                <div class="feedback-msg" id="tf1"></div>
+
+                <div class="quiz-question">2. Maya is going to study all weekend.</div>
+                <div style="display:flex;gap:10px;margin-bottom:18px;">
+                    <button class="opt-btn" style="width:120px;" onclick="tfAnswer(this,'correct','tf2')">✅
+                        True</button>
+                    <button class="opt-btn" style="width:120px;" onclick="tfAnswer(this,'wrong','tf2')">❌ False</button>
+                </div>
+                <div class="feedback-msg" id="tf2"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ SPEAKING ══ -->
+    <section class="section" id="speaking">
+        <div class="section-header">
+            <h2>🎤 Speaking Zone</h2>
+            <p>Practice saying sentences aloud! Read the prompt, record yourself, and get feedback.</p>
+        </div>
+
+        <!-- Prompt card -->
+        <div class="card">
+            <div class="card-title">💬 Speak It Out! <span class="skill-tag speak">SPEAKING</span></div>
+            <div class="card-sub">Read the prompt below and record yourself saying it naturally.</div>
+
+            <div class="prompt-card" id="promptCard">
+                <div class="prompt-label">🎯 Your prompt</div>
+                <div class="prompt-text" id="promptText">"Every morning, I wake up at 7 o'clock, eat breakfast, and go
+                    to school by bus."</div>
+                <div class="prompt-hint">💡 Focus on: simple present + sequence words (first, then, after that)</div>
+            </div>
+
+            <div class="mic-area">
+                <div class="mic-ring" id="micRing" onclick="toggleMic()">🎤</div>
+                <div class="mic-status" id="micStatus">Tap to start recording</div>
+                <div class="mic-result" id="micResult"></div>
+            </div>
+
+            <div style="text-align:center;margin-top:10px;">
+                <button class="action-btn btn-red" onclick="nextPrompt()">🔀 New Prompt</button>
+            </div>
+        </div>
+
+        <!-- Sentence builder -->
+        <div class="card">
+            <div class="card-title">🧩 Sentence Builder <span class="skill-tag speak">SPEAKING</span></div>
+            <div class="card-sub">Arrange the words to build a correct sentence, then say it aloud!</div>
+
+            <div id="builderArea">
+                <div style="margin-bottom:14px;font-weight:700;color:var(--muted);font-size:.9rem;">Arrange these words:
+                </div>
+                <div class="word-bank" id="scrambledWords"></div>
+                <div style="margin:16px 0;min-height:48px;background:var(--surface);border-radius:var(--radius-sm);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;"
+                    id="sentenceSlots">
+                    <span style="color:var(--muted);font-size:.88rem;">Click words above to build your sentence →</span>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="action-btn btn-red" onclick="checkSentence()">✅ Check</button>
+                    <button class="action-btn" style="background:var(--surface);color:var(--muted);"
+                        onclick="resetBuilder()">🔄 Reset</button>
+                </div>
+                <div class="feedback-msg" id="builderFeed" style="margin-top:12px;"></div>
+            </div>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="card">
+            <div class="card-title">🏆 Leaderboard</div>
+            <div class="card-sub">Top performers this session!</div>
+            <div class="score-row"><span><span class="medal">🥇</span><span class="score-name">Alex
+                        M.</span></span><span class="score-pts">285 XP</span></div>
+            <div class="score-row"><span><span class="medal">🥈</span><span class="score-name">Sofia
+                        R.</span></span><span class="score-pts">240 XP</span></div>
+            <div class="score-row"><span><span class="medal">🥉</span><span class="score-name">James
+                        T.</span></span><span class="score-pts">195 XP</span></div>
+            <div class="score-row"><span><span class="medal">⭐</span><span class="score-name">You</span></span><span
+                    class="score-pts" id="myScore">0 XP</span></div>
+        </div>
+    </section>
+
+    <!-- XP Toast -->
+    <div class="xp-toast" id="xpToast">+100 XP 🎉</div>
+
+    <script>
+        // ── XP System ──
+        let xp = 0;
+        const MAX_XP = 300;
+        function addXP(pts, label) {
+            xp = Math.min(xp + pts, MAX_XP);
+            document.getElementById('xpPts').textContent = xp + ' / ' + MAX_XP;
+            document.getElementById('xpFill').style.width = (xp / MAX_XP * 100) + '%';
+            document.getElementById('myScore').textContent = xp + ' XP';
+            showToast(label || '+' + pts + ' XP 🎉');
+        }
+        function showToast(msg) {
+            const t = document.getElementById('xpToast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        // ── Tabs ──
+        function switchTab(tab) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            document.querySelector('[data-tab="' + tab + '"]').classList.add('active');
+        }
+
+        // ── Audio player (simulated) ──
+        let playing = false;
+        let playTimer;
+        function togglePlay() {
+            playing = !playing;
+            document.getElementById('playBtn').textContent = playing ? '⏸' : '▶';
+            const wave = document.getElementById('audioWave');
+            if (playing) {
+                wave.classList.remove('paused');
+                playTimer = setTimeout(() => {
+                    playing = false;
+                    document.getElementById('playBtn').textContent = '▶';
+                    wave.classList.add('paused');
+                }, 12000);
+            } else {
+                wave.classList.add('paused');
+                clearTimeout(playTimer);
+            }
+        }
+        function toggleTranscript() {
+            const t = document.getElementById('transcript');
+            const showing = t.classList.toggle('show');
+            event.target.textContent = showing ? '📄 Hide Transcript' : '📄 Show Transcript';
+        }
+
+        // ── Listening Quiz ──
+        let lScore = 0, lDone = [false, false, false];
+        function markDot(idx) {
+            const dots = document.querySelectorAll('#lDots .dot');
+            dots.forEach((d, i) => {
+                d.classList.remove('active', 'done');
+                if (i < idx) d.classList.add('done');
+                if (i === idx) d.classList.add('active');
+            });
+        }
+        function answerL(btn, result) {
+            if (lDone[0]) return;
+            lDone[0] = true;
+            btn.classList.add(result);
+            const f = document.getElementById('lFeed1');
+            if (result === 'correct') {
+                f.textContent = '✅ Correct! Alex wakes up at 6:30 AM every day.';
+                f.className = 'feedback-msg show ok';
+                lScore++;
+            } else {
+                f.textContent = '❌ Not quite. The answer is 6:30 AM (listen again!).';
+                f.className = 'feedback-msg show err';
+            }
+            setTimeout(() => { document.getElementById('lq1').style.display = 'none'; document.getElementById('lq2').style.display = 'block'; markDot(1); }, 1400);
+        }
+        function answerL2(btn, result) {
+            if (lDone[1]) return;
+            lDone[1] = true;
+            btn.classList.add(result);
+            const f = document.getElementById('lFeed2');
+            if (result === 'correct') {
+                f.textContent = '✅ Correct! Alex goes to school by bus.';
+                f.className = 'feedback-msg show ok';
+                lScore++;
+            } else {
+                f.textContent = '❌ Not quite. Alex takes the bus.';
+                f.className = 'feedback-msg show err';
+            }
+            setTimeout(() => { document.getElementById('lq2').style.display = 'none'; document.getElementById('lq3').style.display = 'block'; markDot(2); }, 1400);
+        }
+        function answerL3(btn, result) {
+            if (lDone[2]) return;
+            lDone[2] = true;
+            btn.classList.add(result);
+            const f = document.getElementById('lFeed3');
+            if (result === 'correct') {
+                f.textContent = '✅ Correct! Homework + sports in the afternoon.';
+                f.className = 'feedback-msg show ok';
+                lScore++;
+            } else {
+                f.textContent = '❌ Not quite. He does homework and practices sports.';
+                f.className = 'feedback-msg show err';
+            }
+            setTimeout(() => {
+                document.getElementById('lq3').style.display = 'none';
+                document.getElementById('lComplete').style.display = 'block';
+                addXP(100, '🎧 Listening Complete! +100 XP');
+            }, 1400);
+        }
+
+        // ── Fill in blank ──
+        let selectedWord = null;
+        function selectWord(el, word) {
+            document.querySelectorAll('.word-chip').forEach(c => c.style.borderColor = '');
+            selectedWord = word;
+            el.style.borderColor = 'var(--accent3)';
+        }
+        function fillBlank(id, correct) {
+            if (!selectedWord) { showToast('⚠️ Click a word from the bank first!'); return; }
+            const inp = document.getElementById(id);
+            inp.value = selectedWord;
+            // mark used
+            document.querySelectorAll('.word-chip').forEach(c => {
+                if (c.textContent === selectedWord) c.classList.add('used');
+            });
+            selectedWord = null;
+            document.querySelectorAll('.word-chip').forEach(c => c.style.borderColor = '');
+        }
+        const correctBlanks = { b1: 'studies', b2: 'played', b3: 'is writing', b4: 'will visit' };
+        function checkBlanks() {
+            let score = 0;
+            for (const [id, ans] of Object.entries(correctBlanks)) {
+                const inp = document.getElementById(id);
+                inp.classList.remove('correct', 'wrong');
+                if (inp.value === ans) { inp.classList.add('correct'); score++; }
+                else inp.classList.add('wrong');
+            }
+            document.getElementById('blankScore').innerHTML =
+                '<strong style="color:var(--accent2)">' + score + '/4 correct</strong>';
+            if (score === 4) addXP(80, '📖 Perfect Reading! +80 XP');
+            else if (score >= 2) addXP(40, '📖 Good try! +40 XP');
+        }
+
+        // T/F
+        function tfAnswer(btn, result, feedId) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.opt-btn').forEach(b => b.style.pointerEvents = 'none');
+            btn.classList.add(result);
+            const f = document.getElementById(feedId);
+            if (result === 'correct') {
+                f.textContent = feedId === 'tf1'
+                    ? '✅ Correct! Maya goes to English class only on Tuesdays and Thursdays.'
+                    : '✅ Correct! She is going to study all weekend for her Monday exam.';
+                f.className = 'feedback-msg show ok';
+                addXP(30, '🔍 True/False +30 XP');
+            } else {
+                f.textContent = feedId === 'tf1'
+                    ? '❌ False! She only goes on Tuesdays and Thursdays, not every day.'
+                    : '❌ Actually, this is TRUE! She will study all weekend.';
+                f.className = 'feedback-msg show err';
+            }
+        }
+
+        // ── Mic / Speaking ──
+        let micOn = false;
+        let micTimer;
+        const prompts = [
+            { text: '"Every morning, I wake up at 7 o\'clock, eat breakfast, and go to school by bus."', hint: '💡 Simple Present + sequence words' },
+            { text: '"Yesterday, I studied English for two hours and then watched a movie."', hint: '💡 Simple Past – regular & irregular verbs' },
+            { text: '"Right now, I am sitting in class and listening to the teacher."', hint: '💡 Present Continuous – actions happening NOW' },
+            { text: '"Tomorrow I am going to wake up early and exercise before school."', hint: '💡 Going to – planned future actions' },
+            { text: '"She always brushes her teeth, eats breakfast, and then reads the news."', hint: '💡 Third person singular – present simple' }
+        ];
+        let promptIdx = 0;
+        function nextPrompt() {
+            promptIdx = (promptIdx + 1) % prompts.length;
+            document.getElementById('promptText').textContent = prompts[promptIdx].text;
+            document.getElementById('promptCard').querySelector('.prompt-hint').textContent = prompts[promptIdx].hint;
+            document.getElementById('micResult').classList.remove('show');
+        }
+        function toggleMic() {
+            micOn = !micOn;
+            const ring = document.getElementById('micRing');
+            const status = document.getElementById('micStatus');
+            const result = document.getElementById('micResult');
+            if (micOn) {
+                ring.classList.add('recording');
+                ring.textContent = '⏹';
+                status.textContent = '🔴 Recording... speak now!';
+                result.classList.remove('show');
+                micTimer = setTimeout(() => {
+                    // auto stop after 8s
+                    stopMic();
+                }, 8000);
+            } else {
+                stopMic();
+            }
+        }
+        function stopMic() {
+            clearTimeout(micTimer);
+            micOn = false;
+            const ring = document.getElementById('micRing');
+            const status = document.getElementById('micStatus');
+            const result = document.getElementById('micResult');
+            ring.classList.remove('recording');
+            ring.textContent = '🎤';
+            status.textContent = 'Tap to start recording';
+            // Simulated feedback
+            const feedbacks = [
+                '🗣 Detected: "every morning wake up seven o\'clock..." — Great fluency! ✅',
+                '🗣 Nice! Try to stress the verb more: "WAKE up", "EAT breakfast" 🎯',
+                '🗣 Good rhythm! Check your "th" sound in "the" and "then" 👍',
+                '🗣 Excellent pace! Very natural-sounding sentence. Keep it up! 🌟'
+            ];
+            result.textContent = feedbacks[Math.floor(Math.random() * feedbacks.length)];
+            result.classList.add('show');
+            addXP(50, '🎤 Speaking Practice +50 XP');
+        }
+
+        // ── Sentence Builder ──
+        const sentences = [
+            { words: ['I', 'every', 'brush', 'morning', 'my', 'teeth'], answer: 'I brush my teeth every morning' },
+            { words: ['She', 'to', 'goes', 'by', 'school', 'bus'], answer: 'She goes to school by bus' },
+            { words: ['They', 'playing', 'are', 'now', 'right', 'soccer'], answer: 'They are playing soccer right now' },
+            { words: ['He', 'studied', 'last', 'night', 'English'], answer: 'He studied English last night' }
+        ];
+        let builderSentence = sentences[0];
+        let builtWords = [];
+        function initBuilder() {
+            builderSentence = sentences[Math.floor(Math.random() * sentences.length)];
+            builtWords = [];
+            const scrambled = [...builderSentence.words].sort(() => Math.random() - .5);
+            const bank = document.getElementById('scrambledWords');
+            bank.innerHTML = '';
+            scrambled.forEach(w => {
+                const chip = document.createElement('div');
+                chip.className = 'word-chip';
+                chip.textContent = w;
+                chip.onclick = () => addToSentence(chip, w);
+                bank.appendChild(chip);
+            });
+            document.getElementById('sentenceSlots').innerHTML = '<span style="color:var(--muted);font-size:.88rem;">Click words above to build your sentence →</span>';
+            document.getElementById('builderFeed').className = 'feedback-msg';
+        }
+        function addToSentence(chip, word) {
+            if (chip.classList.contains('used')) return;
+            chip.classList.add('used');
+            builtWords.push(word);
+            const slots = document.getElementById('sentenceSlots');
+            if (builtWords.length === 1) slots.innerHTML = '';
+            const tag = document.createElement('div');
+            tag.className = 'word-chip';
+            tag.textContent = word;
+            tag.style.borderColor = 'rgba(255,255,255,0.25)';
+            slots.appendChild(tag);
+        }
+        function checkSentence() {
+            const built = builtWords.join(' ');
+            const f = document.getElementById('builderFeed');
+            if (built.toLowerCase() === builderSentence.answer.toLowerCase()) {
+                f.textContent = '🎉 Perfect sentence! Well done!';
+                f.className = 'feedback-msg show ok';
+                addXP(60, '🧩 Sentence Builder +60 XP');
+                setTimeout(initBuilder, 1800);
+            } else {
+                f.textContent = '❌ Not quite right. Correct: "' + builderSentence.answer + '" — try again!';
+                f.className = 'feedback-msg show err';
+            }
+        }
+        function resetBuilder() { initBuilder(); }
+
+        // Init
+        initBuilder();
+    </script>
+</body>
+
+</html>
